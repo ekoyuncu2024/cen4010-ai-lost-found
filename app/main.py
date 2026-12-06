@@ -38,7 +38,7 @@ def actor(request: Request) -> tuple[str,str]:
 def health(): return {"status":"ok","rules_version":SETTINGS.rules_version,"model_version":SETTINGS.model_version}
 
 @app.get("/",response_class=HTMLResponse)
-def dashboard(request: Request, run_id: str|None=None):
+def dashboard(request: Request, run_id: str|None=None, notice: str|None=None):
     conn=db(); user,role=actor(request)
     lost=list_reports(conn,"LOST","OPEN"); found=list_reports(conn,"FOUND","OPEN")
     run=None
@@ -47,7 +47,7 @@ def dashboard(request: Request, run_id: str|None=None):
         except KeyError: run=None
     recent_audit=[dict(r) for r in conn.execute("SELECT * FROM audit_events ORDER BY timestamp DESC LIMIT 8").fetchall()]
     conn.close()
-    return templates.TemplateResponse(request,"index.html",{"lost":lost,"found":found,"run":run,"user":user,"role":role,"audit":recent_audit,"settings":SETTINGS})
+    return templates.TemplateResponse(request,"index.html",{"lost":lost,"found":found,"run":run,"user":user,"role":role,"audit":recent_audit,"settings":SETTINGS,"notice":notice})
 
 @app.post("/demo-user")
 def set_demo_user(user: str=Form(...)):
@@ -56,7 +56,7 @@ def set_demo_user(user: str=Form(...)):
 @app.post("/compare")
 def compare_form(request: Request,lost_report_id: str=Form(...)):
     user,role=actor(request)
-    if role not in {"staff","supervisor"}: return RedirectResponse("/?error=unauthorized",303)
+    if role not in {"staff","supervisor"}: return RedirectResponse("/?notice=Action+denied:+authorized+staff+role+required",303)
     conn=db()
     try: run=run_comparison(conn,lost_report_id,user); conn.commit(); rid=run["run_id"]
     finally: conn.close()
@@ -67,7 +67,7 @@ def review_form(request: Request,candidate_id: str,new_status: str=Form(...),not
     user,role=actor(request); conn=db()
     try:
         try: review_candidate(conn,candidate_id,user,role,new_status,note); conn.commit()
-        except PermissionError: conn.rollback()
+        except PermissionError: conn.commit(); return RedirectResponse(f"/?run_id={run_id}&notice=Action+denied+by+policy",303)
     finally: conn.close()
     return RedirectResponse(f"/?run_id={run_id}",303)
 
@@ -76,7 +76,7 @@ def verify_form(request: Request,candidate_id: str,result: str=Form(...),method_
     user,role=actor(request); conn=db()
     try:
         try: record_verification(conn,candidate_id,user,role,result,method_ref); conn.commit()
-        except PermissionError: conn.rollback()
+        except PermissionError: conn.commit(); return RedirectResponse(f"/?run_id={run_id}&notice=Verification+denied+by+policy",303)
     finally: conn.close()
     return RedirectResponse(f"/?run_id={run_id}",303)
 
@@ -85,7 +85,7 @@ def release_form(request: Request,candidate_id: str,run_id: str=Form(...)):
     user,role=actor(request); conn=db()
     try:
         try: release_found_item(conn,candidate_id,user,role); conn.commit()
-        except PermissionError: conn.rollback()
+        except PermissionError: conn.commit(); return RedirectResponse(f"/?run_id={run_id}&notice=Release+denied+by+policy",303)
     finally: conn.close()
     return RedirectResponse(f"/?run_id={run_id}",303)
 
