@@ -1,0 +1,11 @@
+{
+  "runs": 20,
+  "open_found_reports": 1000,
+  "same_category_records": 100,
+  "candidate_counts": {"min": 100, "max": 100},
+  "seconds": {"min": 0.0445, "median": 0.0779, "p95": 0.1428, "max": 0.1493},
+  "requests_within_5_seconds": 20,
+  "acceptance": "PASS",
+  "target": "at least 95% of comparison requests <= 5 seconds",
+  "environment": "OpenAI container; Python 3.13; local SQLite + scikit-learn TF-IDF"
+}

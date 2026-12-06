@@ -1,0 +1,9 @@
+flowchart LR
+  A["Data / Models / Knowledge / Rules"] --> B["Context + Rules Integration"]
+  B --> C["Option Framing Service"]
+  C --> D["Policy Engine"]
+  D --> E["Recommendation / Action / Escalation"]
+  E --> F["Authorized Decision Maker"]
+  C --> W["Decision Review Workbench"]
+  D --> W
+  W --> F

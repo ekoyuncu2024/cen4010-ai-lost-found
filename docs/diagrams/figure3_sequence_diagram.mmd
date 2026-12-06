@@ -1,0 +1,23 @@
+sequenceDiagram
+  actor Staff
+  participant UI as Review Workbench
+  participant Context as Context + Rules
+  participant Frame as Option Framing
+  participant Policy as Policy Engine
+  participant Store as Report/Audit Store
+  Staff->>UI: Select open lost report
+  UI->>Context: Request comparison
+  Context->>Store: Load lost + eligible found snapshot
+  Context->>Frame: Approved comparison context
+  Frame-->>Context: Ranked candidates + evidence
+  Context-->>UI: Candidate review view
+  Staff->>UI: Accept for verification
+  UI->>Policy: Review transition
+  Policy-->>UI: Allowed
+  Staff->>UI: Record VERIFIED event
+  UI->>Policy: Verification request
+  Policy-->>UI: Allowed
+  Staff->>UI: Request release
+  UI->>Policy: Release request
+  Policy-->>UI: Allowed only with human VERIFIED event
+  UI->>Store: Persist action + audit
