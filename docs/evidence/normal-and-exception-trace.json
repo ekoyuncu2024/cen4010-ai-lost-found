@@ -1,0 +1,15 @@
+[
+  {"step":"comparison","result":{"top_candidate":"F-092","score":0.6743,"status":"PENDING_REVIEW","evidence":[
+    {"field":"brand","assessment":"UNKNOWN","rationale":"one or both values are missing"},
+    {"field":"category","assessment":"SUPPORT","rationale":"category values agree"},
+    {"field":"color","assessment":"UNKNOWN","rationale":"gray/silver terminology is treated as ambiguous rather than ownership evidence"},
+    {"field":"description","assessment":"SUPPORT","rationale":"semantic/term similarity 0.11/0.15"},
+    {"field":"event_date","assessment":"SUPPORT","rationale":"dates are within 0 day(s)"},
+    {"field":"identifying_details","assessment":"SUPPORT","rationale":"distinctive detail terms overlap"},
+    {"field":"location","assessment":"SUPPORT","rationale":"location terms overlap"}]}},
+  {"step":"release_before_review","result":{"outcome":"DENIED","reason":"policy_denied"}},
+  {"step":"staff_review","result":{"status":"ACCEPTED_FOR_VERIFICATION"}},
+  {"step":"release_before_verification","result":{"outcome":"DENIED","reason":"policy_denied"}},
+  {"step":"ownership_verification","result":{"actor_id":"staff1","result":"VERIFIED","method_ref":"demo identifying-details checklist"}},
+  {"step":"release_after_verified","result":{"outcome":"PERMITTED_HUMAN_ACTION","found_report_id":"F-092","report_status":"RETURNED"}}
+]
